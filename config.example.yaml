@@ -1,0 +1,125 @@
+# Copy to config.yaml and edit. config.yaml is gitignored — safe to put
+# personal choices here, but NEVER put secrets in this file. Secrets live in .env.
+
+user: "Your Name"
+title: "Daily Accountability"
+timezone: "America/New_York"  # used only for the header date
+
+# ---------------------------------------------------------------------------
+# STATS — pick whatever you want to track. Order here = order in the message.
+#
+# Each stat supports:
+#   key       (required) — internal id used in JSON / prefill extraction
+#   label     (required) — human label in the Discord message
+#   emoji     (optional) — leading emoji
+#   group     (optional) — section header in the message
+#   type      (optional) — "number" (default), "currency", or "text"
+#   running_total (optional) — if true, accumulates across days
+#   prefill_from  (optional) — name of a prefill source below
+# ---------------------------------------------------------------------------
+stats:
+  - key: emails_sent
+    label: "Emails sent"
+    emoji: "📧"
+    group: "Outreach"
+    prefill_from: instantly
+
+  - key: positive_replies
+    label: "Positive replies"
+    emoji: "✅"
+    group: "Outreach"
+    prefill_from: instantly
+
+  - key: dms_sent
+    label: "DMs sent"
+    emoji: "💬"
+    group: "Outreach"
+
+  - key: meetings_booked
+    label: "Meetings booked"
+    emoji: "📅"
+    group: "Outreach"
+    prefill_from: meetings
+
+  - key: looms_sent
+    label: "Looms sent"
+    emoji: "🎥"
+    group: "Content"
+    prefill_from: loom
+
+  - key: sales_calls
+    label: "Sales calls"
+    emoji: "📞"
+    group: "Pipeline"
+
+  - key: proposals
+    label: "Proposals"
+    emoji: "📄"
+    group: "Pipeline"
+
+  - key: contracts
+    label: "Contracts"
+    emoji: "📝"
+    group: "Pipeline"
+
+  - key: cash_collected
+    label: "Cash collected"
+    emoji: "💰"
+    group: "Revenue"
+    type: currency
+    running_total: true
+
+  - key: gym
+    label: "Gym"
+    emoji: "🏋️"
+    group: "Lifestyle"
+    type: text
+
+  - key: notes
+    label: "Notes"
+    emoji: "📝"
+    group: "Lifestyle"
+    type: text
+
+# ---------------------------------------------------------------------------
+# OUTPUTS — where the message is posted. Currently supports Discord webhooks.
+# ---------------------------------------------------------------------------
+outputs:
+  discord:
+    webhook_env: DISCORD_WEBHOOK
+
+# ---------------------------------------------------------------------------
+# PREFILL SOURCES — HTTP endpoints (e.g. your own Cloudflare Workers) that
+# the script calls before prompting you. Returned JSON is mapped onto your
+# stat keys via the `extract` block. `extract` supports simple dotted paths.
+#
+# Secrets (API keys, Bearer tokens) go in .env — never in this file.
+# ---------------------------------------------------------------------------
+prefill:
+  instantly:
+    type: http
+    url_env: INSTANTLY_PREFILL_URL
+    method: GET
+    headers:
+      Authorization: "Bearer ${INSTANTLY_PREFILL_TOKEN}"
+    extract:
+      emails_sent: emails_sent
+      positive_replies: replies
+
+  loom:
+    type: http
+    url_env: LOOM_PREFILL_URL
+    method: GET
+    headers:
+      Authorization: "Bearer ${LOOM_PREFILL_TOKEN}"
+    extract:
+      looms_sent: count
+
+  meetings:
+    type: http
+    url_env: MEETINGS_PREFILL_URL
+    method: GET
+    headers:
+      Authorization: "Bearer ${MEETINGS_PREFILL_TOKEN}"
+    extract:
+      meetings_booked: meetings_today
